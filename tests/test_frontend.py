@@ -9,8 +9,9 @@ EXAMPLES = Path(__file__).parent.parent / "examples"
 
 def test_example():
     spec = parse((EXAMPLES / "haar_l2.py").read_text())
-    assert (spec.top, spec.input_name, spec.wavelet, spec.level) == ("features", "x", "haar", 2)
-    assert spec.outputs == ["ca2", "cd2", "cd1"]
+    assert (spec.top, spec.input_name, spec.wavelet, spec.dwt_levels) == \
+        ("features", "x", "haar", [2])
+    assert spec.output_names == ["ca2", "cd2", "cd1"]
 
 
 @pytest.mark.parametrize("src, level", [
@@ -20,7 +21,7 @@ def test_example():
     ("from pywt import dwt as d\ndef f(sig): return d(sig, 'haar')", 1),
 ])
 def test_accepted(src, level):
-    assert parse(src).level == level
+    assert parse(src).dwt_levels == [level]
 
 
 @pytest.mark.parametrize("src, msg", [
@@ -28,8 +29,7 @@ def test_accepted(src, level):
     ("import pywt\ndef f(x): return pywt.wavedec(x, 'db4', level=2)", "unsupported wavelet"),
     ("import pywt\ndef f(x): return pywt.wavedec(x, 'haar')", "level must be given"),
     ("import pywt\ndef f(x): return pywt.wavedec(x, 'haar', level=0)", "positive integer"),
-    ("import pywt\ndef f(x): return pywt.wavedec(x + 1, 'haar', level=2)", "applied directly"),
-    ("import pywt\ndef f(x):\n  w = 'haar'\n  return pywt.wavedec(x, w, level=2)", "compile time"),
+    ("import pywt\ndef f(x): return pywt.wavedec(x, 'haar', level=x)", "compile time"),
     ("import pywt\ndef f(x): return pywt.wavedec(x, 'haar', mode='bogus', level=2)", "unknown mode"),
     ("def f(x): return x", "top function"),
 ])

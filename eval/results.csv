@@ -1,0 +1,45 @@
+program,level,arch,dsp,LUT,FF,CARRY4,DSP,MUXF,SRL,max_err,rms_err
+wavedec L1,1,direct,False,498,159,36,0,196,0,1.38,0.478
+wavedec L1,1,direct,True,18,89,15,2,0,0,1.38,0.478
+wavedec L1,1,v1,False,305,52,26,0,9,0,1.38,0.478
+wavedec L1,1,v1,True,305,52,26,0,9,0,1.38,0.478
+wavedec L1,1,deferred,False,305,52,26,0,9,0,1.38,0.478
+wavedec L1,1,deferred,True,305,52,26,0,9,0,1.38,0.478
+wavedec L1,1,serial,False,195,105,18,0,1,0,1.38,0.478
+wavedec L1,1,serial,True,195,105,18,0,1,0,1.38,0.478
+wavedec L2,2,direct,False,754,310,72,0,92,0,3.0,0.71
+wavedec L2,2,direct,True,37,166,30,4,0,0,3.0,0.71
+wavedec L2,2,v1,False,605,90,54,0,9,0,3.0,0.71
+wavedec L2,2,v1,True,604,90,54,0,9,0,3.0,0.71
+wavedec L2,2,deferred,False,198,90,28,0,4,0,1.38,0.416
+wavedec L2,2,deferred,True,198,90,28,0,4,0,1.38,0.416
+wavedec L2,2,serial,False,216,181,23,0,1,0,1.38,0.416
+wavedec L2,2,serial,True,216,181,23,0,1,0,1.38,0.416
+wavedec L3,3,direct,False,1150,469,110,0,137,0,5.49,0.848
+wavedec L3,3,direct,True,57,247,45,6,0,0,5.49,0.848
+wavedec L3,3,v1,False,934,130,83,0,14,0,5.49,0.848
+wavedec L3,3,v1,True,934,130,83,0,14,0,5.49,0.848
+wavedec L3,3,deferred,False,632,130,57,0,93,0,1.62,0.451
+wavedec L3,3,deferred,True,632,130,57,0,93,0,1.62,0.451
+wavedec L3,3,serial,False,292,261,34,0,23,0,1.62,0.451
+wavedec L3,3,serial,True,292,261,34,0,23,0,1.62,0.451
+wavedec L4,4,direct,False,1567,636,150,0,182,0,5.5,0.927
+wavedec L4,4,direct,True,78,332,62,8,0,0,5.5,0.927
+wavedec L4,4,v1,False,1273,172,111,0,18,0,5.5,0.927
+wavedec L4,4,v1,True,1279,172,111,0,25,0,5.5,0.927
+wavedec L4,4,deferred,False,485,170,60,0,51,0,1.62,0.432
+wavedec L4,4,deferred,True,485,170,60,0,51,0,1.62,0.432
+wavedec L4,4,serial,False,334,343,39,0,27,0,1.62,0.432
+wavedec L4,4,serial,True,334,343,39,0,27,0,1.62,0.432
+wavedec L5,5,direct,False,2003,811,192,0,226,0,6.52,0.967
+wavedec L5,5,direct,True,100,421,80,10,0,0,6.52,0.967
+wavedec L5,5,v1,False,1638,216,142,0,27,0,6.52,0.967
+wavedec L5,5,v1,True,1637,216,142,0,27,0,6.52,0.967
+wavedec L5,5,deferred,False,961,213,92,0,156,0,1.62,0.441
+wavedec L5,5,deferred,True,960,213,92,0,156,0,1.62,0.441
+wavedec L5,5,serial,False,413,431,49,0,66,0,1.62,0.441
+wavedec L5,5,serial,True,413,431,49,0,66,0,1.62,0.441
+denoise_l4,4,direct,False,2873,782,203,0,465,0,,
+denoise_l4,4,v1,False,2182,294,162,0,341,0,,
+denoise_l4,4,deferred,False,1371,291,108,0,290,0,,
+denoise_l4,4,serial,False,1253,473,90,0,354,0,,

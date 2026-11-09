@@ -7,7 +7,6 @@ import pytest
 import pywt
 
 from dwtc import haar
-from dwtc.frontend import parse
 
 WIDTH, FRAC = 16, 15
 
@@ -18,8 +17,8 @@ def samples(n, seed=1):
     return [rng.randint(lo, hi) for _ in range(n - 8)] + [lo] * 4 + [hi] * 4
 
 
-def spec(level):
-    return parse(f"import pywt\ndef f(x): return pywt.wavedec(x, 'haar', level={level})")
+def bands(level):
+    return [f"ca{level}"] + [f"cd{j}" for j in range(level, 0, -1)]
 
 
 def test_csd():
@@ -27,7 +26,7 @@ def test_csd():
         assert sum(s << k for s, k in haar.csd(n)) == n
 
 
-@pytest.mark.parametrize("level", [1, 2, 3])
+@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
 def test_model_matches_pywt(level):
     x = samples(256)
     ref = pywt.wavedec(np.array(x, float), "haar", level=level)
@@ -69,26 +68,50 @@ endmodule
 
 
 @pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog not on PATH")
-@pytest.mark.parametrize("level", [1, 2, 3])
+@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
 def test_simulation_matches_model(level, tmp_path):
-    s = spec(level)
+    outputs = bands(level)
     x = samples(256)
-    (tmp_path / "dut.v").write_text(haar.emit(s, "dut", WIDTH, FRAC))
+    (tmp_path / "dut.v").write_text(haar.emit(level, "dut", WIDTH, FRAC))
     (tmp_path / "in.hex").write_text("".join(f"{v & 0xffff:04x}\n" for v in x))
     widths = {f"ca{level}": WIDTH + level, **{f"cd{j}": WIDTH + j for j in range(1, level + 1)}}
     (tmp_path / "tb.v").write_text(TESTBENCH.format(
         w1=WIDTH - 1, n1=len(x) - 1, half=len(x) // 2,
         wires="\n".join(f"  wire {o}_valid;\n  wire signed [{widths[o] - 1}:0] {o}_data;"
-                        for o in s.outputs),
+                        for o in outputs),
         prints="\n".join(f'    if ({o}_valid) $fdisplay(fd, "{o} %0d", {o}_data);'
-                         for o in s.outputs),
+                         for o in outputs),
     ))
     subprocess.run(["iverilog", "-g2012", "-Wall", "-o", "sim", "tb.v", "dut.v"],
                    cwd=tmp_path, check=True)
     subprocess.run(["vvp", "-n", "sim"], cwd=tmp_path, check=True, capture_output=True)
 
-    got = {o: [] for o in s.outputs}
+    got = {o: [] for o in outputs}
     for line in (tmp_path / "out.txt").read_text().splitlines():
         name, value = line.split()
         got[name].append(int(value))
-    assert [got[o] for o in s.outputs] == haar.model(x, level, FRAC)
+    assert [got[o] for o in outputs] == haar.model(x, level, FRAC)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
+def test_deferred_model_matches_pywt(level):
+    """Deferred scaling rounds once: error is half an LSB plus coefficient error."""
+    x = samples(256)
+    ref = pywt.wavedec(np.array(x, float), "haar", level=level)
+    got = haar.model_deferred(x, level, FRAC)
+    for g, r in zip(got, ref):
+        assert np.max(np.abs(np.array(g) - r)) <= 2
+
+
+@pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog not on PATH")
+@pytest.mark.parametrize("arch", ["deferred", "serial", "direct"])
+@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
+def test_optimized_simulation_matches_model(arch, level, tmp_path):
+    from simutil import simulate
+    outputs = bands(level)
+    x = samples(256)
+    emit, model, _ = haar.ARCHS[arch]
+    got = simulate(emit(level, "dut", WIDTH, FRAC), "dut",
+                   [(o, WIDTH + (level if o.startswith("ca") else int(o[2:]))) for o in outputs],
+                   x, WIDTH, tmp_path, gap=1 if arch == "serial" else 0)
+    assert [got[o] for o in outputs] == model(x, level, FRAC)

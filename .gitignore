@@ -15,3 +15,6 @@ dist/
 
 # Typst output
 *.pdf
+
+# direnv
+.direnv/
