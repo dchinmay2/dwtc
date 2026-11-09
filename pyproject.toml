@@ -1,0 +1,25 @@
+[project]
+name = "dwtc"
+version = "0.1.0"
+description = "Compiler from Python DWT programs to Verilog"
+readme = "README.md"
+authors = [{ name = "Chinmay Dalal", email = "dchinmay@cs.unc.edu" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+dwtc = "dwtc.__main__:main"
+
+[dependency-groups]
+dev = [
+    "numpy",
+    "pytest",
+    "pywavelets",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
