@@ -1,6 +1,6 @@
 """Translate a Python DWT function into a dataflow of streams and stages.
 
-The top function takes one input signal. Its body is evaluated symbolically:
+The top function takes one input signal. Its body is partially evaluated:
 values known at compile time (numbers, strings, Python lists, loop counters)
 are computed outright, and values that depend on the signal become IR
 expressions over a stream. Two kinds of stage come out of that:
